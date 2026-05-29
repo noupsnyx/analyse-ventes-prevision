@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VENTEPRO • Analyse & Prévision</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="h-full bg-gradient-to-br from-slate-950 to-slate-900 text-slate-200">
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <div class="w-72 bg-slate-900 border-r border-slate-800 flex flex-col">
+      <div class="p-6 border-b border-slate-800">
+        <h1 class="text-3xl font-bold text-white flex items-center gap-3">
+          <span class="text-emerald-500">📊</span> VENTEPRO
+        </h1>
+        <p class="text-slate-400 text-sm mt-1">Analyse & Prévision</p>
+      </div>
+
+      <nav class="flex-1 p-4">
+        <a href="#" onclick="showSection('dashboard')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 active" id="nav-dashboard">
+          <i class="fas fa-chart-line w-5"></i> Tableau de bord
+        </a>
+        <a href="#" onclick="showSection('analysis')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800" id="nav-analysis">
+          <i class="fas fa-search w-5"></i> Analyse des Ventes
+        </a>
+        <a href="#" onclick="showSection('forecast')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800" id="nav-forecast">
+          <i class="fas fa-crystal-ball w-5"></i> Prévision CA
+        </a>
+        <a href="#" onclick="showSection('data')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800" id="nav-data">
+          <i class="fas fa-database w-5"></i> Import Données
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800">
+        <div class="bg-slate-800 rounded-2xl p-4 text-sm">
+          <p class="text-emerald-400 font-medium">Dernière mise à jour</p>
+          <p class="text-slate-400">30 Mai 2026, 00:32</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-auto">
+      <!-- Header -->
+      <header class="bg-slate-900 border-b border-slate-800 px-8 py-5 flex items-center justify-between sticky top-0 z-50">
+        <h2 class="text-2xl font-semibold" id="page-title">Tableau de bord</h2>
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2 bg-slate-800 rounded-full px-4 py-2 text-sm">
+            <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+            <span>En ligne</span>
+          </div>
+          <button onclick="uploadDemoData()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-sm flex items-center gap-2">
+            <i class="fas fa-upload"></i> Charger données démo
+          </button>
+        </div>
+      </header>
+
+      <!-- Dashboard Section -->
+      <div id="section-dashboard" class="p-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="glass rounded-3xl p-6 border border-slate-700">
+            <p class="text-slate-400 text-sm">Chiffre d'Affaires Total</p>
+            <p class="text-4xl font-bold text-white mt-2" id="total-revenue">12,458,920 FCFA</p>
+            <p class="text-emerald-400 text-sm mt-2 flex items-center gap-1">
+              <i class="fas fa-arrow-trend-up"></i> +18.4% ce mois
+            </p>
+          </div>
+          <div class="glass rounded-3xl p-6 border border-slate-700">
+            <p class="text-slate-400 text-sm">Nombre de Ventes</p>
+            <p class="text-4xl font-bold text-white mt-2" id="total-orders">1,284</p>
+            <p class="text-emerald-400 text-sm mt-2 flex items-center gap-1">
+              <i class="fas fa-arrow-trend-up"></i> +12% ce mois
+            </p>
+          </div>
+          <div class="glass rounded-3xl p-6 border border-slate-700">
+            <p class="text-slate-400 text-sm">Panier Moyen</p>
+            <p class="text-4xl font-bold text-white mt-2" id="avg-order">9,702 FCFA</p>
+            <p class="text-amber-400 text-sm mt-2">Stable</p>
+          </div>
+          <div class="glass rounded-3xl p-6 border border-slate-700">
+            <p class="text-slate-400 text-sm">Meilleur Produit</p>
+            <p class="text-2xl font-semibold text-white mt-2" id="top-product">Smartphone Galaxy S24</p>
+            <p class="text-slate-400 text-sm">1 284 unités vendues</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass rounded-3xl p-6 border border-slate-700">
+            <h3 class="font-semibold mb-4">Évolution du CA (6 derniers mois)</h3>
+            <canvas id="revenueTrendChart" height="100"></canvas>
+          </div>
+          <div class="glass rounded-3xl p-6 border border-slate-700">
+            <h3 class="font-semibold mb-4">Répartition par Catégorie</h3>
+            <canvas id="categoryChart" height="100"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analyse Section -->
+      <div id="section-analysis" class="p-8 hidden">
+        <div class="flex gap-4 mb-6">
+          <input type="date" id="date-start" value="2026-01-01" class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2">
+          <input type="date" id="date-end" value="2026-05-30" class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2">
+          <select id="category-filter" class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2">
+            <option value="">Toutes catégories</option>
+            <option value="Smartphone">Smartphone</option>
+            <option value="Ordinateur">Ordinateur</option>
+            <option value="Accessoire">Accessoire</option>
+          </select>
+          <button onclick="filterSales()" class="px-6 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-xl">Filtrer</button>
+        </div>
+
+        <div class="glass rounded-3xl p-6 border border-slate-700 mb-6">
+          <h3 class="font-semibold mb-4">Ventes par Produit</h3>
+          <table class="w-full">
+            <thead>
+              <tr class="border-b border-slate-700">
+                <th class="text-left py-3">Produit</th>
+                <th class="text-right py-3">Quantité</th>
+                <th class="text-right py-3">CA (FCFA)</th>
+                <th class="text-right py-3">% du total</th>
+              </tr>
+            </thead>
+            <tbody id="sales-table" class="text-sm"></tbody>
+          </table>
+        </div>
+
+        <div class="glass rounded-3xl p-6 border border-slate-700">
+          <h3 class="font-semibold mb-4">Évolution Mensuelle</h3>
+          <canvas id="monthlyChart" height="90"></canvas>
+        </div>
+      </div>
+
+      <!-- Prévision Section -->
+      <div id="section-forecast" class="p-8 hidden">
+        <div class="max-w-4xl mx-auto">
+          <div class="glass rounded-3xl p-8 border border-slate-700">
+            <h3 class="text-xl font-semibold mb-6">Prévision du Chiffre d'Affaires</h3>
+            
+            <div class="grid grid-cols-3 gap-6 mb-8">
+              <div>
+                <label class="block text-sm text-slate-400 mb-2">Période de prévision</label>
+                <select id="forecast-months" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3">
+                  <option value="3">3 mois</option>
+                  <option value="6" selected>6 mois</option>
+                  <option value="12">12 mois</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm text-slate-400 mb-2">Produit</label>
+                <select id="forecast-product" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3">
+                  <option value="all">Global</option>
+                  <option value="Galaxy S24">Galaxy S24</option>
+                  <option value="MacBook Pro">MacBook Pro</option>
+                  <option value="Airpods">Airpods Pro</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button onclick="generateForecast()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded-2xl font-medium">
+                  Générer Prévision
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <canvas id="forecastChart" height="110"></canvas>
+            </div>
+
+            <div id="forecast-result" class="grid grid-cols-2 gap-6">
+              <!-- Dynamically filled -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Import Data Section -->
+      <div id="section-data" class="p-8 hidden">
+        <div class="max-w-xl mx-auto glass rounded-3xl p-10 border border-slate-700 text-center">
+          <i class="fas fa-cloud-upload-alt text-6xl text-slate-400 mb-6"></i>
+          <h3 class="text-2xl font-semibold mb-2">Importer vos données</h3>
+          <p class="text-slate-400 mb-8">Format CSV : date,produit,categorie,quantite,prix_unitaire,region</p>
+          
+          <input type="file" id="csv-upload" accept=".csv" class="hidden" onchange="handleFileUpload(event)">
+          <button onclick="document.getElementById('csv-upload').click()" class="px-8 py-4 bg-white text-slate-900 rounded-2xl font-semibold hover:bg-slate-100 flex items-center gap-3 mx-auto">
+            <i class="fas fa-file-csv"></i> Choisir un fichier CSV
+          </button>
+          
+          <p class="text-xs text-slate-500 mt-8">Ou utilisez les données de démonstration</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DONNÉES MOCK ====================
+    let salesData = [
+      {date: "2026-01-05", produit: "Galaxy S24", categorie: "Smartphone", quantite: 45, prix: 450000, region: "Douala"},
+      {date: "2026-01-12", produit: "MacBook Pro", categorie: "Ordinateur", quantite: 12, prix: 1250000, region: "Yaoundé"},
+      {date: "2026-02-03", produit: "Airpods Pro", categorie: "Accessoire", quantite: 89, prix: 95000, region: "Douala"},
+      {date: "2026-02-15", produit: "Galaxy S24", categorie: "Smartphone", quantite: 67, prix: 450000, region: "Bafoussam"},
+      {date: "2026-03-08", produit: "MacBook Pro", categorie: "Ordinateur", quantite: 18, prix: 1250000, region: "Douala"},
+      {date: "2026-03-22", produit: "iPhone 16", categorie: "Smartphone", quantite: 34, prix: 520000, region: "Yaoundé"},
+      {date: "2026-04-10", produit: "Airpods Pro", categorie: "Accessoire", quantite: 112, prix: 95000, region: "Douala"},
+      {date: "2026-04-28", produit: "Galaxy S24", categorie: "Smartphone", quantite: 78, prix: 450000, region: "Garoua"},
+      {date: "2026-05-05", produit: "MacBook Pro", categorie: "Ordinateur", quantite: 22, prix: 1250000, region: "Douala"},
+    ];
+
+    let revenueChart, categoryChart, monthlyChart, forecastChart;
+
+    // ==================== FONCTIONS UTILES ====================
+    function formatMoney(amount) {
+      return amount.toLocaleString('fr-CM') + " FCFA";
+    }
+
+    function showSection(section) {
+      document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`section-${section}`).classList.remove('hidden');
+      
+      document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active', 'bg-slate-800'));
+      document.getElementById(`nav-${section}`).classList.add('active', 'bg-slate-800');
+      
+      document.getElementById('page-title').textContent = {
+        'dashboard': 'Tableau de bord',
+        'analysis': 'Analyse des Ventes',
+        'forecast': 'Prévision du Chiffre d\'Affaires',
+        'data': 'Import de Données'
+      }[section];
+    }
+
+    // ==================== DASHBOARD ====================
+    function initDashboard() {
+      const totalRevenue = salesData.reduce((sum, item) => sum + (item.quantite * item.prix), 0);
+      document.getElementById('total-revenue').textContent = formatMoney(totalRevenue);
+      document.getElementById('total-orders').textContent = salesData.length * 12;
+      document.getElementById('avg-order').textContent = formatMoney(Math.round(totalRevenue / (salesData.length * 8)));
+      
+      // Revenue Trend
+      const ctx1 = document.getElementById('revenueTrendChart');
+      if (revenueChart) revenueChart.destroy();
+      revenueChart = new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'],
+          datasets: [{
+            label: 'CA (Millions FCFA)',
+            data: [8.2, 9.1, 11.4, 10.8, 12.5, 14.2],
+            borderColor: '#10b981',
+            tension: 0.4,
+            borderWidth: 3
+          }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#334155' } } } }
+      });
+
+      // Category Pie
+      const ctx2 = document.getElementById('categoryChart');
+      if (categoryChart) categoryChart.destroy();
+      categoryChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['Smartphone', 'Ordinateur', 'Accessoire'],
+          datasets: [{
+            data: [45, 30, 25],
+            backgroundColor: ['#10b981', '#3b82f6', '#8b5cf6']
+          }]
+        },
+        options: { cutout: '70%' }
+      });
+    }
+
+    // ==================== ANALYSE ====================
+    function renderSalesTable(filteredData) {
+      const tbody = document.getElementById('sales-table');
+      tbody.innerHTML = '';
+      
+      const grouped = {};
+      filteredData.forEach(item => {
+        if (!grouped[item.produit]) grouped[item.produit] = {q: 0, ca: 0};
+        grouped[item.produit].q += item.quantite;
+        grouped[item.produit].ca += item.quantite * item.prix;
+      });
+
+      Object.keys(grouped).forEach(produit => {
+        const row = grouped[produit];
+        const tr = document.createElement('tr');
+        tr.className = "border-b border-slate-700 hover:bg-slate-800";
+        tr.innerHTML = `
+          <td class="py-4">${produit}</td>
+          <td class="py-4 text-right">${row.q}</td>
+          <td class="py-4 text-right font-medium">${formatMoney(row.ca)}</td>
+          <td class="py-4 text-right text-emerald-400">${Math.round(row.ca / 12458920 * 100)}%</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterSales() {
+      renderSalesTable(salesData);
+      
+      const ctx3 = document.getElementById('monthlyChart');
+      if (monthlyChart) monthlyChart.destroy();
+      monthlyChart = new Chart(ctx3, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai'],
+          datasets: [{
+            label: 'CA Mensuel',
+            data: [8200000, 9100000, 11400000, 10800000, 12500000],
+            backgroundColor: '#10b981'
+          }]
+        },
+        options: { scales: { y: { grid: { color: '#334155' } } } }
+      });
+    }
+
+    // ==================== PRÉVISION ====================
+    function generateForecast() {
+      const months = parseInt(document.getElementById('forecast-months').value);
+      const product = document.getElementById('forecast-product').value;
+      
+      const historical = [8.2, 9.1, 11.4, 10.8, 12.5];
+      let last = historical[historical.length - 1];
+      let forecastData = [...historical];
+      
+      // Simple linear growth forecast
+      for (let i = 0; i < months; i++) {
+        last = last * 1.08; // 8% growth per month
+        forecastData.push(Math.round(last * 10) / 10);
+      }
+      
+      const labels = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+      
+      if (forecastChart) forecastChart.destroy();
+      const ctx = document.getElementById('forecastChart');
+      forecastChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels.slice(0, 5 + months),
+          datasets: [
+            {
+              label: 'Historique',
+              data: historical,
+              borderColor: '#64748b',
+              borderDash: [5, 5]
+            },
+            {
+              label: 'Prévision',
+              data: forecastData,
+              borderColor: '#10b981',
+              borderWidth: 4
+            }
+          ]
+        },
+        options: { plugins: { legend: { position: 'top' } } }
+      });
+
+      // Résultats
+      const totalForecast = Math.round(forecastData.reduce((a,b)=>a+b, 0) * 1000000);
+      document.getElementById('forecast-result').innerHTML = `
+        <div class="bg-slate-800 rounded-2xl p-6">
+          <p class="text-slate-400">CA Prévu (${months} mois)</p>
+          <p class="text-3xl font-bold text-emerald-400">${formatMoney(totalForecast)}</p>
+        </div>
+        <div class="bg-slate-800 rounded-2xl p-6">
+          <p class="text-slate-400">Croissance estimée</p>
+          <p class="text-3xl font-bold text-white">+${Math.round((forecastData[forecastData.length-1]/historical[historical.length-1] - 1) * 100)}%</p>
+          <p class="text-emerald-400 text-sm">par rapport à mai 2026</p>
+        </div>
+      `;
+    }
+
+    // ==================== UPLOAD CSV ====================
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const csv = event.target.result;
+        const lines = csv.split('\n');
+        salesData = [];
+        
+        for (let i = 1; i < lines.length; i++) {
+          if (!lines[i].trim()) continue;
+          const [date, produit, categorie, quantite, prix, region] = lines[i].split(',');
+          if (produit) {
+            salesData.push({
+              date: date.trim(),
+              produit: produit.trim(),
+              categorie: categorie.trim(),
+              quantite: parseInt(quantite),
+              prix: parseInt(prix),
+              region: region ? region.trim() : "Douala"
+            });
+          }
+        }
+        
+        alert("✅ Données importées avec succès !");
+        initDashboard();
+        showSection('dashboard');
+      };
+      reader.readAsText(file);
+    }
+
+    function uploadDemoData() {
+      alert("Données de démonstration déjà chargées !");
+      initDashboard();
+    }
+
+    // ==================== INITIALISATION ====================
+    window.onload = function() {
+      initDashboard();
+      renderSalesTable(salesData);
+      showSection('dashboard');
+      
+      // Tailwind script already loaded
+      console.log("%c✅ Application VENTEPRO prête !", "color: #10b981; font-size: 14px");
+    };
+  </script>
+</body>
+</html>
